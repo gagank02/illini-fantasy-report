@@ -1,5 +1,5 @@
 {
- "fetched": "2026-11-28",
+ "fetched": "2026-11-29",
  "season": 2026,
  "fill": {
   "1166": [13.8,20.2,22.2,null,null,null,null,null,null,null,null],
@@ -63,7 +63,7 @@
   "1466": {"use":[5,11,2,4,null,5,8,7,6,2,7],"exp":[8,17.7,4.7,6.2,null,9.2,11.4,11.1,13.8,3.7,15],"tot":{"tgt":64,"rec":45,"recYd":657,"recTd":4},"bio":{"age":37,"exp":13,"college":"Cincinnati","pick":63,"year":2013}},
   "2133": {"use":[6,10,13,9,7,4,null,null,null,null,null],"exp":[8.7,21.4,21.2,15.5,18.4,6.7,null,null,null,null,null],"tot":{"tgt":49,"rec":30,"recYd":480,"recTd":4},"bio":{"age":33,"exp":12,"college":"Fresno State","pick":53,"year":2014}},
   "2216": {"use":[7,3,6,8,10,5,null,null,null,null,7],"exp":[13.8,6.1,11.8,17,21.6,10.5,null,null,null,null,14.5],"tot":{"tgt":46,"rec":33,"recYd":529,"recTd":4},"bio":{"age":33,"exp":12,"college":"Texas A&M","pick":7,"year":2014}},
-  "2449": {"use":[9,6,7,9,null,7,null,6,5,10,6],"exp":[14.3,12.7,9.2,12.9,null,11.4,null,10.8,7.5,16.6,11.1],"tot":{"tgt":65,"rec":40,"recYd":431,"recTd":6},"bio":{"age":32,"exp":11,"college":"Maryland","pick":146,"year":2015}},
+  "2449": {"use":[9,6,7,9,null,7,null,6,5,10,6],"exp":[14.3,12.7,9.2,12.9,null,11.4,null,10.8,7.5,16.6,11.1],"tot":{"tgt":65,"rec":40,"recYd":431,"recTd":6},"bio":{"age":33,"exp":11,"college":"Maryland","pick":146,"year":2015}},
   "2505": {"use":[2,3,8,6,null,2,2,2,10,4,3],"exp":[3.1,8.6,11.5,11.9,null,2.9,4.2,2.4,17.4,8.8,5.5],"tot":{"tgt":42,"rec":28,"recYd":365,"recTd":4},"bio":{"age":34,"exp":11,"college":"Georgia Tech","pick":204,"year":2015}},
   "3163": {"use":[39,38,32,52,30,null,32,25,25,31,28],"exp":[22.7,21,19.5,26.3,29.8,null,19.8,12.1,13.2,19.2,13],"tot":{"cmp":250,"att":368,"passYd":3029,"passTd":21,"int":5,"car":28,"rushYd":45,"rushTd":1},"bio":{"age":32,"exp":10,"college":"California","pick":1,"year":2016}},
   "3198": {"use":[25,19,27,25,25,18,18,13,17,15,17],"exp":[19.1,16,24.1,18.2,18.7,16.1,11.8,9.8,8.5,18.9,14.6],"tot":{"car":198,"rushYd":793,"rushTd":11,"tgt":24,"rec":21,"recYd":102,"recTd":1},"bio":{"age":32,"exp":10,"college":"Alabama","pick":45,"year":2016}},
