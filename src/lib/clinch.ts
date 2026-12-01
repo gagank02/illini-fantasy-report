@@ -281,6 +281,11 @@ export function pctLabel(p: number): string {
   return `${Math.round(p)}%`;
 }
 
+/** A cell's odds, nudged off 0 when the exact check says it can still happen. */
+export function cellOdds(c: Cell, metric: Metric): number {
+  return c.odds[metric] === 0 && c.lock[metric] !== 'out' ? 0.1 : c.odds[metric];
+}
+
 function range(ps: number[]): string {
   const lo = Math.min(...ps);
   const hi = Math.max(...ps);
@@ -302,10 +307,11 @@ export function describe(t: TeamOutlook, metric: Metric): { status: Status; labe
   const lines: string[] = [];
   const goal = metric === 'po' ? 'a playoff spot' : metric === 'bye' ? 'a bye' : 'last place';
   if (t.lock[metric] === 'in') return { status: 'clinched', label: metric === 'last' ? 'Clinched last' : `Clinched ${metric === 'po' ? 'playoffs' : 'bye'}`, lines: [`Clinched ${goal}.`] };
-  if (t.lock[metric] === 'out' || (t.odds[metric] === 0 && t.cells.every(c => c.odds[metric] === 0))) {
-    const paper = t.lock[metric] !== 'out';
-    return { status: 'out', label: metric === 'last' ? 'Safe' : 'Out', lines: [metric === 'last' ? 'Can’t finish last.' : paper ? `Alive only on paper: never got ${goal} in the simulations.` : `Eliminated from ${goal}.`] };
+  // Only the exact check eliminates a team. A long shot the simulation never hit is still alive.
+  if (t.lock[metric] === 'out') {
+    return { status: 'out', label: metric === 'last' ? 'Safe' : 'Out', lines: [metric === 'last' ? 'Can’t finish last.' : `Eliminated from ${goal}.`] };
   }
+  const paper = t.cells.every(c => c.odds[metric] === 0);
   // For last place, "good" results are losses: count wins the other way round.
   const good = (key: string) => (metric === 'last' ? k - winsIn(key) : winsIn(key));
   const byGood = new Map<number, Cell[]>();
@@ -320,15 +326,19 @@ export function describe(t: TeamOutlook, metric: Metric): { status: Status; labe
     const cs = byGood.get(g) ?? [];
     if (!cs.length) continue;
     const locked = cs.every(c => c.lock[metric] === 'in');
-    const out = cs.every(c => c.lock[metric] === 'out' || c.odds[metric] === 0);
-    const text = locked ? (metric === 'last' ? 'clinches last place' : `clinches ${goal}`) : out ? (metric === 'last' ? 'stays out of last' : 'no chance') : range(cs.map(c => c.odds[metric]));
+    const out = cs.every(c => c.lock[metric] === 'out');
+    const text = locked ? (metric === 'last' ? 'clinches last place' : `clinches ${goal}`) : out ? (metric === 'last' ? 'stays out of last' : 'eliminated') : range(cs.map(c => cellOdds(c, metric)));
     lines.push(`${verb(g)}: ${text}.`);
   }
   let status: Status;
   let label: string;
-  if (metric === 'last') {
+  if (paper && metric === 'po') {
+    lines.unshift(`Not eliminated yet, but it needs nearly everything to go right. It never happened in the simulations.`);
     status = 'help';
-    label = `${pctLabel(t.odds.last)} to finish last`;
+    label = 'Alive on paper';
+  } else if (metric === 'last') {
+    status = 'help';
+    label = `${t.odds.last === 0 ? '<1%' : pctLabel(t.odds.last)} to finish last`;
   } else if (need > 0) {
     status = 'control';
     label = `In with ${NUM[need]} win${need > 1 ? 's' : ''}`;

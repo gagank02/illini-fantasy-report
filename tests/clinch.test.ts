@@ -98,3 +98,18 @@ group('outlook', () => {
     expect(done.teams[0]!.odds.po).toBe(100);
   });
 });
+
+group('long shots', () => {
+  test('a team the simulation never put in is still alive until the exact check says otherwise', () => {
+    const o = outlook(rows, weekly, fixtures, 2, { sims: 4000 });
+    const t = structuredClone(o.teams.find(x => x.rosterId === 3)!);
+    for (const c of t.cells) c.odds.po = 0;
+    t.odds.po = 0;
+    const d = describe(t, 'po');
+    expect(d.status).not.toBe('out');
+    expect(d.label).toBe('Alive on paper');
+    expect(d.lines.join(' ')).toContain('<1%');
+    t.lock.po = 'out';
+    expect(describe(t, 'po').status).toBe('out');
+  });
+});

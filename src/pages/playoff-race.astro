@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { describe, fixturesFrom, outlook, pctLabel, type Cell, type Metric, type TeamOutlook } from '../lib/clinch';
+import { cellOdds, describe, fixturesFrom, outlook, pctLabel, type Cell, type Metric, type TeamOutlook } from '../lib/clinch';
 import { loadSeason, weekMatchups } from '../lib/sleeper';
 import { games, ordinal, standings } from '../lib/stats';
 
@@ -24,18 +24,19 @@ function cellView(c: Cell, metric: 'po' | 'last') {
   if (metric === 'last') {
     if (lock === 'in') return { cls: 'cw-cell cw-last', big: 'Last', small: 'clinched' };
     if (lock === 'out') return { cls: 'cw-cell cw-out', big: 'Safe', small: '' };
-    return { cls: `cw-cell cw-red-${heat(c.odds.last)}`, big: pctLabel(c.odds.last), small: 'last place' };
+    return { cls: `cw-cell cw-red-${heat(c.odds.last)}`, big: pctLabel(cellOdds(c, 'last')), small: 'last place' };
   }
   const bye = c.lock.bye === 'in' ? 'bye locked' : c.odds.bye >= 0.5 ? `bye ${pctLabel(c.odds.bye)}` : '';
   if (lock === 'in') return { cls: 'cw-cell cw-in', big: 'In', small: bye };
   if (lock === 'out') return { cls: 'cw-cell cw-out', big: 'Out', small: '' };
-  return { cls: `cw-cell cw-heat-${heat(c.odds.po)}`, big: pctLabel(c.odds.po), small: bye };
+  return { cls: `cw-cell cw-heat-${heat(c.odds.po)}`, big: pctLabel(cellOdds(c, 'po')), small: bye };
 }
 const result = (key: string, i: number) => (key[i] === 'W' ? 'Win' : 'Loss');
 
 const contenders = o.teams.filter(t => describe(t, 'po').status !== 'out');
 const outTeams = o.teams.filter(t => describe(t, 'po').status === 'out');
 const loserRace = o.teams.filter(t => t.lock.last === 'in' || t.odds.last >= 0.5);
+// Teams with only a sliver of a path still get a card: Sleeper shows them as alive too.
 const done = fixtures.length === 0;
 const metricLabel: Record<Metric, string> = { po: '', bye: ' bye', last: ' last place' };
 const description = `What every team needs in the last ${left.length === 1 ? 'week' : `${left.length} weeks`} to clinch a playoff spot or a bye, and who could finish last.`;
@@ -105,7 +106,7 @@ const description = `What every team needs in the last ${left.length === 1 ? 'we
               )}
               <ul class="cw-lines">
                 <li><strong>Playoffs.</strong> {po.lines.join(' ')}</li>
-                {bye.status !== 'out' && o.byes > 0 && <li><strong>Bye.</strong> {bye.lines.join(' ')}</li>}
+                {bye.status !== 'out' && t.odds.bye > 0 && o.byes > 0 && <li><strong>Bye.</strong> {bye.lines.join(' ')}</li>}
                 {po.status !== 'clinched' || bye.status !== 'clinched' ? roots.length > 0 && (
                   <li><strong>Root for.</strong> {roots.map((r, i) => <>{i > 0 && ', '}{name(r.want)} over {name(r.over)} (wk {r.week}{r.metric === 'bye' ? ', bye' : ''})</>)}.</li>
                 ) : null}
@@ -190,7 +191,7 @@ const description = `What every team needs in the last ${left.length === 1 ? 'we
       )}
 
       <p class="muted cw-note">
-        “In”, “Out”, “Last” and “Safe” are exact: they hold in every win and loss combination of the {fixtures.length} games left.
+        “In”, “Out”, “Last” and “Safe” are exact: they hold in every win and loss combination of the {fixtures.length} games left. A team is only listed as out once no combination gets it in, so a team can be alive with odds under 1%.
         Percentages come from {o.sims.toLocaleString('en-US')} simulated finishes. Each team scores around its season average, pulled
         partway toward the league average of {o.leagueAverage.toFixed(1)}, give or take about {Math.round(o.spread)} points a week.
         The simulation doesn't know about injuries or bye weeks. Ties in record are broken by points for.
