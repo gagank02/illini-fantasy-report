@@ -36,7 +36,8 @@ const result = (key: string, i: number) => (key[i] === 'W' ? 'Win' : 'Loss');
 const contenders = o.teams.filter(t => describe(t, 'po').status !== 'out');
 const outTeams = o.teams.filter(t => describe(t, 'po').status === 'out');
 const loserRace = o.teams.filter(t => t.lock.last === 'in' || t.odds.last >= 0.5);
-// Teams with only a sliver of a path still get a card: Sleeper shows them as alive too.
+// Teams that can still finish last but almost never do get a line instead of a card.
+const lastOnPaper = o.teams.filter(t => !loserRace.includes(t) && t.lock.last !== 'out');
 const done = fixtures.length === 0;
 const metricLabel: Record<Metric, string> = { po: '', bye: ' bye', last: ' last place' };
 const description = `What every team needs in the last ${left.length === 1 ? 'week' : `${left.length} weeks`} to clinch a playoff spot or a bye, and who could finish last.`;
@@ -100,7 +101,7 @@ const description = `What every team needs in the last ${left.length === 1 ? 'we
                 <div class="cw-strip">
                   {t.cells.map(c => {
                     const v = cellView(c, 'po');
-                    return <span class={v.cls}><small>{[...c.key].map((_, i) => `Wk ${t.opponents[i]!.week} ${result(c.key, i)}`).join(', ')}</small><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                    return <span class={v.cls}><small>{[...c.key].map((_, i) => `Wk ${t.opponents[i]!.week} ${result(c.key, i).toLowerCase()}`).join(', ')}{t.opponents.length === 1 && ` vs ${name(t.opponents[0]!.rosterId)}`}</small><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
                   })}
                 </div>
               )}
@@ -162,6 +163,14 @@ const description = `What every team needs in the last ${left.length === 1 ? 'we
                   </div>
                   <span class={`cw-pill ${t.lock.last === 'in' ? 'cw-pill-last' : 'cw-pill-help'}`}>{d.label}</span>
                 </header>
+                {t.opponents.length === 1 && (
+                  <div class="cw-strip">
+                    {t.cells.map(c => {
+                      const v = cellView(c, 'last');
+                      return <span class={v.cls}><small>Wk {t.opponents[0]!.week} {result(c.key, 0).toLowerCase()} vs {name(t.opponents[0]!.rosterId)}</small><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                    })}
+                  </div>
+                )}
                 {t.opponents.length === 2 && (
                   <div class="cw-matrix" role="table" aria-label={`${t.team} last place odds by result`}>
                     <div role="row" class="cw-row">
@@ -189,6 +198,8 @@ const description = `What every team needs in the last ${left.length === 1 ? 'we
           })}
         </div>
       )}
+
+      {lastOnPaper.length > 0 && <p class="muted">Can still finish last, but under 1%: {lastOnPaper.map(t => `${t.team} (${rec(t)})`).join(', ')}.</p>}
 
       <p class="muted cw-note">
         “In”, “Out”, “Last” and “Safe” are exact: they hold in every win and loss combination of the {fixtures.length} games left. A team is only listed as out once no combination gets it in, so a team can be alive with odds under 1%.

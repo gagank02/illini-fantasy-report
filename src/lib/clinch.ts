@@ -321,7 +321,8 @@ export function describe(t: TeamOutlook, metric: Metric): { status: Status; labe
   for (let g = 0; g <= k; g++) {
     if ([...byGood.entries()].filter(([x]) => x >= g).every(([, cs]) => cs.every(c => c.lock[metric] === 'in'))) { need = g; break; }
   }
-  const verb = metric === 'last' ? (g: number) => (g === k ? (k === 2 ? 'Lose both' : 'Lose out') : g === 0 ? (k === 2 ? 'Win both' : 'Win out') : `${k - g}-${g}`) : (g: number) => winsPhrase(g, k);
+  // For last place, g counts losses.
+  const verb = metric === 'last' ? (g: number) => winsPhrase(k - g, k) : (g: number) => winsPhrase(g, k);
   for (let g = k; g >= 0; g--) {
     const cs = byGood.get(g) ?? [];
     if (!cs.length) continue;
