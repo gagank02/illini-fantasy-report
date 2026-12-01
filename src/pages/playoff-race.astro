@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cellOdds, describe, fixturesFrom, outlook, pctLabel, type Cell, type Metric, type TeamOutlook } from '../lib/clinch';
+import { cellOdds, describe, fixturesFrom, MAX_GRID_GAMES, outlook, pctLabel, type Cell, type Metric, type TeamOutlook } from '../lib/clinch';
 import { loadSeason, weekMatchups } from '../lib/sleeper';
 import { games, ordinal, standings } from '../lib/stats';
 
@@ -9,7 +9,9 @@ const all = games(weeks);
 const rows = standings(rosters, users, all);
 const lastRegular = league.settings.playoff_week_start - 1;
 const left = Array.from({ length: Math.max(0, lastRegular - weeks.length) }, (_, i) => weeks.length + 1 + i);
-const fixtures = (await Promise.all(left.map(async w => fixturesFrom(w, await weekMatchups(w))))).flat();
+// Earlier in the season the race is too open for a grid per team, so the page waits for the last few weeks.
+const early = left.length > MAX_GRID_GAMES;
+const fixtures = early ? [] : (await Promise.all(left.map(async w => fixturesFrom(w, await weekMatchups(w))))).flat();
 const weekly = new Map(rows.map(r => [r.rosterId, all.filter(g => g.rosterId === r.rosterId).map(g => g.points)]));
 const o = outlook(rows, weekly, fixtures, league.settings.playoff_teams);
 
@@ -38,14 +40,16 @@ const outTeams = o.teams.filter(t => describe(t, 'po').status === 'out');
 const loserRace = o.teams.filter(t => t.lock.last === 'in' || t.odds.last >= 0.5);
 // Teams that can still finish last but almost never do get a line instead of a card.
 const lastOnPaper = o.teams.filter(t => !loserRace.includes(t) && t.lock.last !== 'out');
-const done = fixtures.length === 0;
+const done = !early && fixtures.length === 0;
 const metricLabel: Record<Metric, string> = { po: '', bye: ' bye', last: ' last place' };
 const description = `What every team needs in the last ${left.length === 1 ? 'week' : `${left.length} weeks`} to clinch a playoff spot or a bye, and who could finish last.`;
 ---
 
 <Base title="Playoff Race" description={description}>
   <h1>Playoff Race</h1>
-  {done ? (
+  {early ? (
+    <p class="muted">Clinch scenarios show up here once {MAX_GRID_GAMES} weeks are left in the regular season, after week {lastRegular - MAX_GRID_GAMES}. Until then, see the <a href="/standings">standings</a>.</p>
+  ) : done ? (
     <p class="muted">The {league.season} regular season is over. Final seeds are on the <a href="/standings">standings</a> page.</p>
   ) : (
     <>

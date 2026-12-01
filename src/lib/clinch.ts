@@ -129,6 +129,9 @@ function keyFor(fixtures: Fixture[], id: number, mask: number): string {
   return k;
 }
 
+/** Most remaining games per team that still get a cell for every result combination. */
+export const MAX_GRID_GAMES = 3;
+
 export interface Options {
   /** Simulated finishes. */
   sims?: number;
@@ -241,7 +244,8 @@ export function outlook(rows: StandingsRow[], weekly: Map<number, number[]>, fix
   const teams: TeamOutlook[] = rows.map(r => {
     const id = r.rosterId;
     const opponents = fixtures.filter(f => f.a === id || f.b === id).map(f => ({ week: f.week, rosterId: f.a === id ? f.b : f.a }));
-    const keys = allKeys(opponents.length);
+    // A grid only makes sense near the end: 4 games left is already 16 cells.
+    const keys = opponents.length <= MAX_GRID_GAMES ? allKeys(opponents.length) : [];
     const none: Record<Metric, Lock> = { po: '', bye: '', last: '' };
     const cells = keys.map(key => {
       const t = byCell.get(id)!.get(key) ?? blank();

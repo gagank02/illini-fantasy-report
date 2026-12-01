@@ -8,7 +8,9 @@ const { league, users, rosters, weeks } = await loadSeason();
 const all = games(weeks);
 const rows = standings(rosters, users, all);
 const fmt = (n: number) => n.toFixed(2);
-const racing = weeks.length < league.settings.playoff_week_start - 1;
+// Matches the playoff race page, which only fills in for the last 3 weeks.
+const left = league.settings.playoff_week_start - 1 - weeks.length;
+const racing = left > 0 && left <= 3;
 ---
 
 <Base title="Standings">

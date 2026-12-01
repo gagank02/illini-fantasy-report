@@ -113,3 +113,11 @@ group('long shots', () => {
     expect(describe(t, 'po').status).toBe('out');
   });
 });
+
+group('early season', () => {
+  test('no per-result cells when too many games are left', () => {
+    const many: Fixture[] = [7, 8, 9, 10].flatMap(week => [{ week, a: 1, b: 2 }, { week, a: 3, b: 4 }]);
+    const o = outlook(rows, weekly, many, 2, { sims: 200 });
+    expect(o.teams.every(t => t.cells.length === 0 && t.opponents.length === 4)).toBe(true);
+  });
+});
