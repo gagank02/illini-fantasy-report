@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import { cellOdds, describe, fixturesFrom, MAX_GRID_GAMES, outlook, pctLabel, type Cell, type Metric, type TeamOutlook } from '../lib/clinch';
+import { loadSeason, weekMatchups } from '../lib/sleeper';
+import { games, ordinal, standings } from '../lib/stats';
+
+const { league, users, rosters, weeks } = await loadSeason();
+const all = games(weeks);
+const rows = standings(rosters, users, all);
+const lastRegular = league.settings.playoff_week_start - 1;
+const left = Array.from({ length: Math.max(0, lastRegular - weeks.length) }, (_, i) => weeks.length + 1 + i);
+// Earlier in the season the race is too open for a grid per team, so the page waits for the last few weeks.
+const early = left.length > MAX_GRID_GAMES;
+const fixtures = early ? [] : (await Promise.all(left.map(async w => fixturesFrom(w, await weekMatchups(w))))).flat();
+const weekly = new Map(rows.map(r => [r.rosterId, all.filter(g => g.rosterId === r.rosterId).map(g => g.points)]));
+const o = outlook(rows, weekly, fixtures, league.settings.playoff_teams);
+
+const name = (id: number) => rows.find(r => r.rosterId === id)!.team;
+const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rec = (t: TeamOutlook) => `${t.w}-${t.l}${t.t ? `-${t.t}` : ''}`;
+/** Background strength for a cell, 0 to 10. */
+const heat = (p: number) => Math.round(p / 10);
+
+function cellView(c: Cell, metric: 'po' | 'last') {
+  const lock = c.lock[metric];
+  if (metric === 'last') {
+    if (lock === 'in') return { cls: 'cw-cell cw-last', big: 'Last', small: 'clinched' };
+    if (lock === 'out') return { cls: 'cw-cell cw-out', big: 'Safe', small: '' };
+    return { cls: `cw-cell cw-red-${heat(c.odds.last)}`, big: pctLabel(cellOdds(c, 'last')), small: 'last place' };
+  }
+  const bye = c.lock.bye === 'in' ? 'bye locked' : c.odds.bye >= 0.5 ? `bye ${pctLabel(c.odds.bye)}` : '';
+  if (lock === 'in') return { cls: 'cw-cell cw-in', big: 'In', small: bye };
+  if (lock === 'out') return { cls: 'cw-cell cw-out', big: 'Out', small: '' };
+  return { cls: `cw-cell cw-heat-${heat(c.odds.po)}`, big: pctLabel(cellOdds(c, 'po')), small: bye };
+}
+const result = (key: string, i: number) => (key[i] === 'W' ? 'Win' : 'Loss');
+
+const contenders = o.teams.filter(t => describe(t, 'po').status !== 'out');
+const outTeams = o.teams.filter(t => describe(t, 'po').status === 'out');
+const loserRace = o.teams.filter(t => t.lock.last === 'in' || t.odds.last >= 0.5);
+// Teams that can still finish last but almost never do get a line instead of a card.
+const lastOnPaper = o.teams.filter(t => !loserRace.includes(t) && t.lock.last !== 'out');
+const done = !early && fixtures.length === 0;
+const metricLabel: Record<Metric, string> = { po: '', bye: ' bye', last: ' last place' };
+const description = `What every team needs in the last ${left.length === 1 ? 'week' : `${left.length} weeks`} to clinch a playoff spot or a bye, and who could finish last.`;
+---
+
+<Base title="Playoff Race" description={description}>
+  <h1>Playoff Race</h1>
+  {early ? (
+    <p class="muted">Clinch scenarios show up here once {MAX_GRID_GAMES} weeks are left in the regular season, after week {lastRegular - MAX_GRID_GAMES}. Until then, see the <a href="/standings">standings</a>.</p>
+  ) : done ? (
+    <p class="muted">The {league.season} regular season is over. Final seeds are on the <a href="/standings">standings</a> page.</p>
+  ) : (
+    <>
+      <p class="muted">
+        {league.season} season, through week {weeks.length}, with {left.length === 1 ? 'one week' : `${left.length} weeks`} left. Each grid shows a team's odds for every way its last {left.length === 1 ? 'game' : 'games'} can go.
+      </p>
+      <ul class="cw-rules">
+        <li><strong>{o.playoffTeams}</strong> teams make the playoffs</li>
+        {o.byes > 0 && <li>Top <strong>{o.byes}</strong> get a bye</li>}
+        <li>Ties in record go to <strong>points for</strong></li>
+        <li>Playoffs start week <strong>{league.settings.playoff_week_start}</strong></li>
+      </ul>
+
+      <h2>Playoffs and byes</h2>
+      <p class="legend muted cw-legend">
+        <span><span class="cw-swatch cw-in"></span>Locked in whatever else happens</span>
+        <span><span class="cw-swatch cw-heat-6"></span>Playoff odds, darker is better</span>
+        <span><span class="cw-swatch cw-out"></span>Eliminated</span>
+      </p>
+      <div class="cw-grid">
+        {contenders.map(t => {
+          const po = describe(t, 'po');
+          const bye = describe(t, 'bye');
+          const roots = t.rooting.filter(r => r.metric !== 'last').slice(0, 3);
+          return (
+            <article class={`cw-card${t.rank <= o.byes ? ' cw-top' : ''}`}>
+              <header class="cw-head">
+                <span class="cw-rank">{t.rank}</span>
+                <div>
+                  <h3>{t.team}</h3>
+                  <span class="sub">{t.manager} · {rec(t)} · {fmt(t.pf)} pts ({ordinal(t.pfRank)})</span>
+                </div>
+                <span class={`cw-pill cw-pill-${po.status}`}>{po.label}</span>
+              </header>
+              {t.opponents.length === 2 ? (
+                <div class="cw-matrix" role="table" aria-label={`${t.team} playoff odds by result`}>
+                  <div role="row" class="cw-row">
+                    <span role="columnheader"></span>
+                    <span role="columnheader" class="cw-colh">Wk {t.opponents[1]!.week} win<span class="sub">vs {name(t.opponents[1]!.rosterId)}</span></span>
+                    <span role="columnheader" class="cw-colh">Wk {t.opponents[1]!.week} loss</span>
+                  </div>
+                  {[0, 1].map(r => (
+                    <div role="row" class="cw-row">
+                      <span role="rowheader" class="cw-rowh">Wk {t.opponents[0]!.week} {r === 0 ? 'win' : 'loss'}{r === 0 && <span class="sub">vs {name(t.opponents[0]!.rosterId)}</span>}</span>
+                      {[0, 1].map(c => {
+                        const v = cellView(t.cells[r * 2 + c]!, 'po');
+                        return <span role="cell" class={v.cls}><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                      })}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div class="cw-strip">
+                  {t.cells.map(c => {
+                    const v = cellView(c, 'po');
+                    return <span class={v.cls}><small>{[...c.key].map((_, i) => `Wk ${t.opponents[i]!.week} ${result(c.key, i).toLowerCase()}`).join(', ')}{t.opponents.length === 1 && ` vs ${name(t.opponents[0]!.rosterId)}`}</small><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                  })}
+                </div>
+              )}
+              <ul class="cw-lines">
+                <li><strong>Playoffs.</strong> {po.lines.join(' ')}</li>
+                {bye.status !== 'out' && t.odds.bye > 0 && o.byes > 0 && <li><strong>Bye.</strong> {bye.lines.join(' ')}</li>}
+                {po.status !== 'clinched' || bye.status !== 'clinched' ? roots.length > 0 && (
+                  <li><strong>Root for.</strong> {roots.map((r, i) => <>{i > 0 && ', '}{name(r.want)} over {name(r.over)} (wk {r.week}{r.metric === 'bye' ? ', bye' : ''})</>)}.</li>
+                ) : null}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+
+      {outTeams.length > 0 && (
+        <>
+          <h2>Out of the playoff race</h2>
+          <p class="muted">{outTeams.map(t => `${t.team} (${rec(t)})`).join(', ')}.</p>
+        </>
+      )}
+
+      <h2>Games that swing the race</h2>
+      <p class="muted">Gap between a team's odds if one side wins versus the other, in percentage points. Only gaps of 5 or more are listed, for teams not playing in the game.</p>
+      <div class="table-scroll">
+        <table class="cw-games">
+          <thead><tr><th scope="col">Wk</th><th scope="col" class="left">Matchup</th><th scope="col" class="left">Who it moves</th></tr></thead>
+          <tbody>
+            {o.games.map(g => {
+              // The two teams playing obviously care: list everyone else.
+              const others = g.swings.filter(s => s.rosterId !== g.a && s.rosterId !== g.b).slice(0, 5);
+              return (
+                <tr>
+                  <td>{g.week}</td>
+                  <th scope="row" class="left">{name(g.a)} <span class="muted">vs</span> {name(g.b)}<span class="sub">{name(g.a)} wins {pctLabel(g.pA)} of the time</span></th>
+                  <td class="left cw-swings">
+                    {others.length ? others.map(s => <span class="cw-chip">{name(s.rosterId)}{metricLabel[s.metric]} <strong>{s.delta}</strong> <span class="muted">· wants {name(s.want)}</span></span>) : <span class="muted">Only matters to the two teams playing</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Regular season loser</h2>
+      {loserRace.length === 0 ? <p class="muted">Nobody is close.</p> : (
+        <div class="cw-grid">
+          {loserRace.map(t => {
+            const d = describe(t, 'last');
+            const roots = t.rooting.filter(r => r.metric === 'last').slice(0, 3);
+            return (
+              <article class="cw-card">
+                <header class="cw-head">
+                  <span class="cw-rank">{t.rank}</span>
+                  <div>
+                    <h3>{t.team}</h3>
+                    <span class="sub">{t.manager} · {rec(t)} · {fmt(t.pf)} pts</span>
+                  </div>
+                  <span class={`cw-pill ${t.lock.last === 'in' ? 'cw-pill-last' : 'cw-pill-help'}`}>{d.label}</span>
+                </header>
+                {t.opponents.length === 1 && (
+                  <div class="cw-strip">
+                    {t.cells.map(c => {
+                      const v = cellView(c, 'last');
+                      return <span class={v.cls}><small>Wk {t.opponents[0]!.week} {result(c.key, 0).toLowerCase()} vs {name(t.opponents[0]!.rosterId)}</small><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                    })}
+                  </div>
+                )}
+                {t.opponents.length === 2 && (
+                  <div class="cw-matrix" role="table" aria-label={`${t.team} last place odds by result`}>
+                    <div role="row" class="cw-row">
+                      <span role="columnheader"></span>
+                      <span role="columnheader" class="cw-colh">Wk {t.opponents[1]!.week} win<span class="sub">vs {name(t.opponents[1]!.rosterId)}</span></span>
+                      <span role="columnheader" class="cw-colh">Wk {t.opponents[1]!.week} loss</span>
+                    </div>
+                    {[0, 1].map(r => (
+                      <div role="row" class="cw-row">
+                        <span role="rowheader" class="cw-rowh">Wk {t.opponents[0]!.week} {r === 0 ? 'win' : 'loss'}{r === 0 && <span class="sub">vs {name(t.opponents[0]!.rosterId)}</span>}</span>
+                        {[0, 1].map(c => {
+                          const v = cellView(t.cells[r * 2 + c]!, 'last');
+                          return <span role="cell" class={v.cls}><strong>{v.big}</strong>{v.small && <small>{v.small}</small>}</span>;
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <ul class="cw-lines">
+                  <li>{d.lines.join(' ')}</li>
+                  {t.lock.last !== 'in' && roots.length > 0 && <li><strong>To stay out of last, root for</strong> {roots.map((r, i) => <>{i > 0 && ', '}{name(r.want)} over {name(r.over)} (wk {r.week})</>)}.</li>}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {lastOnPaper.length > 0 && <p class="muted">Can still finish last, but under 1%: {lastOnPaper.map(t => `${t.team} (${rec(t)})`).join(', ')}.</p>}
+
+      <p class="muted cw-note">
+        “In”, “Out”, “Last” and “Safe” are exact: they hold in every win and loss combination of the {fixtures.length} games left. A team is only listed as out once no combination gets it in, so a team can be alive with odds under 1%.
+        Percentages come from {o.sims.toLocaleString('en-US')} simulated finishes. Each team scores around its season average, pulled
+        partway toward the league average of {o.leagueAverage.toFixed(1)}, give or take about {Math.round(o.spread)} points a week.
+        The simulation doesn't know about injuries or bye weeks. Ties in record are broken by points for.
+      </p>
+    </>
+  )}
+</Base>

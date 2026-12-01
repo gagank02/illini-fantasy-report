@@ -95,8 +95,8 @@ a { color: var(--accent-text); }
 #site-nav a { display: block; padding: 0.6rem 0.9rem; color: inherit; text-decoration: none; white-space: nowrap; font-weight: 500; }
 #site-nav a[aria-current='page'] { color: var(--accent-text); font-weight: 600; }
 
-/* Desktop: the popover becomes an always visible inline nav. The links need about 1040px with Points Allowed. */
-@media (min-width: 65rem) {
+/* Desktop: the popover becomes an always visible inline nav. The links need about 1160px with Points Allowed and Playoff Race. */
+@media (min-width: 73rem) {
   .menu-button { display: none; }
   #site-nav { display: block; position: static; inset: auto; margin: 0; padding: 0; background: none; border: 0; color: var(--on-dark); }
   #site-nav ul { display: flex; gap: 0.15rem; }
@@ -411,3 +411,62 @@ table.lineup tbody + tbody { border-top: 2px solid var(--rule); }
 .panel-facts dt { font-weight: 600; min-width: 4.5rem; color: var(--muted); }
 .panel-facts dd { margin: 0; }
 @media (max-width: 30rem) { .panel-charts .spark { width: 150px; height: 40px; } }
+
+/* Playoff race: one card per team, each with a grid of its remaining results. */
+.cw-rules { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.85rem; }
+.cw-rules li { border: 1px solid var(--rule); background: var(--surface); border-radius: 999px; padding: 0.15rem 0.7rem; }
+.cw-rules strong { color: var(--accent-text); }
+.cw-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.85rem; }
+.cw-swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: var(--r-sm); vertical-align: -0.12em; margin-right: 0.35rem; border: 1px solid var(--rule); }
+.cw-grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.cw-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 0.9rem; display: grid; gap: 0.7rem; align-content: start; min-width: 0; }
+.cw-top { border-top: 3px solid var(--orange); }
+.cw-head { display: flex; gap: 0.6rem; align-items: flex-start; }
+.cw-head h3 { margin: 0; font-size: 1.02rem; }
+.cw-head > div { min-width: 0; }
+.cw-rank { font: 800 1.6rem/1 var(--display); color: var(--accent-text); min-width: 1.3em; font-variant-numeric: lining-nums; }
+.cw-pill { margin-left: auto; white-space: nowrap; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: var(--r-sm); }
+.cw-pill-clinched { background: color-mix(in srgb, var(--win) 18%, var(--surface)); color: var(--up-text); }
+.cw-pill-control { background: color-mix(in srgb, var(--orange) 18%, var(--surface)); color: var(--accent-text); }
+.cw-pill-help { background: color-mix(in srgb, var(--muted) 16%, var(--surface)); }
+.cw-pill-last { background: var(--loss); color: var(--on-dark); }
+.cw-matrix { display: grid; gap: 4px; font-size: 0.78rem; }
+.cw-row { display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: 4px; }
+.cw-colh { text-align: center; color: var(--muted); align-self: end; line-height: 1.2; }
+.cw-rowh { color: var(--muted); align-self: center; text-align: right; padding-right: 0.25rem; line-height: 1.2; }
+.cw-colh .sub, .cw-rowh .sub { font-size: 0.72rem; }
+.cw-cell { border-radius: 6px; padding: 0.45rem 0.3rem; min-height: 3.1rem; display: grid; align-content: center; gap: 1px; text-align: center; line-height: 1.15; }
+.cw-cell strong { font-size: 1.1rem; }
+.cw-cell small { font-size: 0.7rem; opacity: 0.85; }
+.cw-strip { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+.cw-in { background: color-mix(in srgb, var(--win) 20%, var(--surface)); color: var(--up-text); }
+.cw-out { background: color-mix(in srgb, var(--muted) 14%, var(--surface)); color: var(--muted); }
+.cw-last { background: var(--loss); color: var(--on-dark); }
+.cw-heat-0 { background: color-mix(in srgb, var(--orange) 5%, var(--surface)); }
+.cw-heat-1 { background: color-mix(in srgb, var(--orange) 9%, var(--surface)); }
+.cw-heat-2 { background: color-mix(in srgb, var(--orange) 13%, var(--surface)); }
+.cw-heat-3 { background: color-mix(in srgb, var(--orange) 17%, var(--surface)); }
+.cw-heat-4 { background: color-mix(in srgb, var(--orange) 21%, var(--surface)); }
+.cw-heat-5 { background: color-mix(in srgb, var(--orange) 26%, var(--surface)); }
+.cw-heat-6 { background: color-mix(in srgb, var(--orange) 31%, var(--surface)); }
+.cw-heat-7 { background: color-mix(in srgb, var(--orange) 36%, var(--surface)); }
+.cw-heat-8 { background: color-mix(in srgb, var(--orange) 41%, var(--surface)); }
+.cw-heat-9 { background: color-mix(in srgb, var(--orange) 46%, var(--surface)); }
+.cw-heat-10 { background: color-mix(in srgb, var(--orange) 52%, var(--surface)); }
+.cw-red-0 { background: color-mix(in srgb, var(--loss) 6%, var(--surface)); }
+.cw-red-1 { background: color-mix(in srgb, var(--loss) 9%, var(--surface)); }
+.cw-red-2 { background: color-mix(in srgb, var(--loss) 12%, var(--surface)); }
+.cw-red-3 { background: color-mix(in srgb, var(--loss) 15%, var(--surface)); }
+.cw-red-4 { background: color-mix(in srgb, var(--loss) 18%, var(--surface)); }
+.cw-red-5 { background: color-mix(in srgb, var(--loss) 22%, var(--surface)); }
+.cw-red-6 { background: color-mix(in srgb, var(--loss) 26%, var(--surface)); }
+.cw-red-7 { background: color-mix(in srgb, var(--loss) 30%, var(--surface)); }
+.cw-red-8 { background: color-mix(in srgb, var(--loss) 34%, var(--surface)); }
+.cw-red-9 { background: color-mix(in srgb, var(--loss) 38%, var(--surface)); }
+.cw-red-10 { background: color-mix(in srgb, var(--loss) 42%, var(--surface)); }
+.cw-lines { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.88rem; line-height: 1.45; }
+.cw-games td, .cw-games th { white-space: normal; vertical-align: top; }
+.cw-games th.left { width: auto; min-width: 11rem; }
+.cw-swings { min-width: 16rem; }
+.cw-chip { display: inline-block; font-size: 0.78rem; border-radius: var(--r-sm); padding: 0.05rem 0.4rem; margin: 0.1rem 0.3rem 0.1rem 0; background: color-mix(in srgb, var(--muted) 12%, var(--surface)); white-space: nowrap; }
+.cw-note { font-size: 0.85rem; margin-top: 2rem; max-width: 70ch; }
