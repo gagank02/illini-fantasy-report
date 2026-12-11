@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-10",
+ "fetched": "2026-12-11",
  "season": 2026,
  "fill": {
   "1166": [13.8,20.2,22.2,null,null,null,null,null,null,null,null,null,null],
@@ -21,7 +21,6 @@
   "9228": [31.4,null,null,null,null,null,null,null,null,null,16,20.2,null],
   "9480": [null,null,6.2,16.5,null,null,null,null,null,null,null,null,null],
   "9756": [null,null,null,null,null,null,null,11.6,null,null,null,null,null],
-  "9757": [9,null,3.9,1.9,9,null,null,null,null,null,null,null,null],
   "9758": [16.5,null,11.7,23.1,20.9,23,null,null,null,null,null,null,null],
   "10213": [null,22.9,null,8.4,7.5,null,null,null,null,null,null,null,null],
   "10218": [6.2,6.7,8.5,7.6,10.5,3,11.9,null,11.9,15.8,null,null,null],
@@ -30,6 +29,7 @@
   "11576": [4,8.5,4.7,null,null,null,null,null,null,null,null,null,null],
   "11577": [2.2,4.9,2.1,2.3,null,null,null,null,null,null,0.9,4.6,null],
   "11579": [null,null,null,null,null,7.9,null,null,14.7,null,null,2.1,10.6],
+  "11625": [9,12.3,null,null,null,null,0,27.2,null,null,null,null,null],
   "11729": [2.8,3,4.7,2.7,1.1,null,0.5,8,4.1,5.5,1.6,3.5,6.4],
   "11783": [4.2,7.3,4.2,7.7,12,17,11,null,null,null,null,null,null],
   "11834": [19.9,null,null,null,null,null,null,null,null,null,14.6,null,null],
@@ -148,7 +148,6 @@
   "9509": {"use":[29,19,31,20,21,11,25,19,25,20,null,29,21],"exp":[22.5,13.3,24.3,15.3,22.1,7.4,16.5,10.1,23.5,16.9,null,21,25.1],"tot":{"car":227,"rushYd":1120,"rushTd":7,"tgt":58,"rec":43,"recYd":362,"recTd":1},"bio":{"age":24,"exp":3,"college":"Texas","pick":8,"year":2023}},
   "9753": {"use":[null,null,null,null,null,null,null,9,17,20,null,18,25],"exp":[null,null,null,null,null,null,null,9.8,11.1,9.6,null,10.9,29.4],"tot":{"car":80,"rushYd":363,"rushTd":2,"tgt":11,"rec":9,"recYd":41,"recTd":0},"bio":{"age":25,"exp":3,"college":"UCLA; Michigan","pick":52,"year":2023}},
   "9756": {"use":[2,5,9,6,null,null,3,8,3,null,null,null,5],"exp":[3.4,8.1,15.9,9.9,null,null,5.9,15.8,4.6,null,null,null,7.7],"tot":{"tgt":41,"rec":22,"recYd":298,"recTd":1},"bio":{"age":24,"exp":3,"college":"USC; Pittsburgh","pick":23,"year":2023}},
-  "9757": {"use":[9,null,6,8,10,22,11,null,null,null,null,null,7],"exp":[5.1,null,6.2,7,9.5,15.9,12.8,null,null,null,null,null,3.3],"tot":{"car":64,"rushYd":177,"rushTd":2,"tgt":13,"rec":9,"recYd":37,"recTd":0},"bio":{"age":24,"exp":3,"college":"TCU","pick":71,"year":2023}},
   "9758": {"use":[38,55,27,31,34,34,28,null,35,38,27,42,39],"exp":[16.2,22.6,13.6,16.5,20.4,21.8,14.8,null,19.7,16.4,16.4,18,16.2],"tot":{"cmp":273,"att":428,"passYd":3240,"passTd":25,"int":5,"car":36,"rushYd":177,"rushTd":1},"bio":{"age":25,"exp":3,"college":"Ohio State","pick":2,"year":2023}},
   "9997": {"use":[6,null,6,10,9,11,11,5,6,7,11,7,null],"exp":[12,null,11.7,16.5,13.4,16.7,17,8.3,9.9,10.1,18.4,13,null],"tot":{"tgt":89,"rec":62,"recYd":895,"recTd":4},"bio":{"age":26,"exp":3,"college":"Boston College","pick":22,"year":2023}},
   "10213": {"use":[4,7,4,8,5,7,12,1,8,2,10,2,null],"exp":[7.2,12.4,7.2,15,9.2,13.2,19.4,1.8,14.1,3.3,14.6,2.7,null],"tot":{"tgt":70,"rec":37,"recYd":612,"recTd":4},"bio":{"age":25,"exp":3,"college":"Cincinnati","pick":100,"year":2023}},
@@ -167,6 +166,7 @@
   "11586": {"use":[10,13,8,6,8,11,18,11,11,20,null,34,21],"exp":[4.8,7.6,8.8,5.1,11.1,7.9,11.7,6.8,11.1,17.8,null,27.2,11.7],"tot":{"car":154,"rushYd":838,"rushTd":6,"tgt":26,"rec":17,"recYd":142,"recTd":1},"bio":{"age":26,"exp":2,"college":"Michigan","pick":83,"year":2024}},
   "11604": {"use":[null,null,13,11,10,9,8,10,8,2,null,null,null],"exp":[null,null,23.7,19.5,16.3,18.6,14.1,25,14.3,2.9,null,null,null],"tot":{"tgt":71,"rec":50,"recYd":676,"recTd":6},"bio":{"age":23,"exp":2,"college":"Georgia","pick":13,"year":2024}},
   "11620": {"use":[3,4,6,7,9,4,5,6,7,null,4,9,7],"exp":[6.5,6.7,12.8,12.1,18,7.1,9.4,12.1,16.5,null,7.5,21.2,13.3],"tot":{"tgt":71,"rec":47,"recYd":789,"recTd":5},"bio":{"age":24,"exp":2,"college":"Washington","pick":9,"year":2024}},
+  "11625": {"use":[3,12,null,null,null,null,3,9,7,8,3,4,null],"exp":[5.5,19.1,null,null,null,null,3.8,20.1,16.7,13.2,6.4,6.1,null],"tot":{"tgt":49,"rec":24,"recYd":419,"recTd":2},"bio":{"age":24,"exp":2,"college":"Texas; Georgia","pick":52,"year":2024}},
   "11628": {"use":[3,1,5,4,null,4,4,null,3,null,null,4,6],"exp":[4.9,1.2,8.1,10.3,null,7.4,8.7,null,5.2,null,null,7.1,10.4],"tot":{"tgt":34,"rec":19,"recYd":256,"recTd":3},"bio":{"age":24,"exp":2,"college":"Ohio State","pick":4,"year":2024}},
   "11632": {"use":[9,4,6,7,20,15,9,null,8,7,12,6,6],"exp":[15.8,7.7,8.5,11.2,35.3,28.1,13.7,null,12.3,10.3,24.7,10.2,10.7],"tot":{"tgt":109,"rec":71,"recYd":851,"recTd":3},"bio":{"age":23,"exp":2,"college":"LSU","pick":6,"year":2024}},
   "11635": {"use":[7,3,5,2,null,1,null,6,null,null,8,6,9],"exp":[17,4.7,8.9,3,null,1.6,null,10.2,null,null,14.9,8.9,13.8],"tot":{"tgt":47,"rec":30,"recYd":473,"recTd":3},"bio":{"age":25,"exp":2,"college":"Georgia","pick":34,"year":2024}},
