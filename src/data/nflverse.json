@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-12",
+ "fetched": "2026-12-13",
  "season": 2026,
  "fill": {
   "1166": [13.8,20.2,22.2,null,null,null,null,null,null,null,null,null,null],
@@ -164,7 +164,7 @@
   "11579": {"use":[null,null,null,null,null,9,null,null,16,8,null,6,19],"exp":[null,null,null,null,null,5.6,null,null,10.5,5.8,null,2.7,8.5],"tot":{"car":56,"rushYd":224,"rushTd":2,"tgt":2,"rec":2,"recYd":10,"recTd":0},"bio":{"age":23,"exp":2,"college":"Notre Dame","pick":147,"year":2024}},
   "11584": {"use":[15,21,17,16,23,21,25,27,24,null,21,17,33],"exp":[13.6,14.5,13,7.7,19.8,13.6,18.5,16.2,20.7,null,18.2,11.9,26.4],"tot":{"car":230,"rushYd":1122,"rushTd":10,"tgt":37,"rec":30,"recYd":184,"recTd":2},"bio":{"age":24,"exp":2,"college":"Oregon; Minnesota","pick":125,"year":2024}},
   "11586": {"use":[10,13,8,6,8,11,18,11,11,20,null,34,21],"exp":[4.8,7.6,8.8,5.1,11.1,7.9,11.7,6.8,11.1,17.8,null,27.2,11.7],"tot":{"car":154,"rushYd":838,"rushTd":6,"tgt":26,"rec":17,"recYd":142,"recTd":1},"bio":{"age":26,"exp":2,"college":"Michigan","pick":83,"year":2024}},
-  "11604": {"use":[null,null,13,11,10,9,8,10,8,2,null,null,null],"exp":[null,null,23.7,19.5,16.3,18.6,14.1,25,14.3,2.9,null,null,null],"tot":{"tgt":71,"rec":50,"recYd":676,"recTd":6},"bio":{"age":23,"exp":2,"college":"Georgia","pick":13,"year":2024}},
+  "11604": {"use":[null,null,13,11,10,9,8,10,8,2,null,null,null],"exp":[null,null,23.7,19.5,16.3,18.6,14.1,25,14.3,2.9,null,null,null],"tot":{"tgt":71,"rec":50,"recYd":676,"recTd":6},"bio":{"age":24,"exp":2,"college":"Georgia","pick":13,"year":2024}},
   "11620": {"use":[3,4,6,7,9,4,5,6,7,null,4,9,7],"exp":[6.5,6.7,12.8,12.1,18,7.1,9.4,12.1,16.5,null,7.5,21.2,13.3],"tot":{"tgt":71,"rec":47,"recYd":789,"recTd":5},"bio":{"age":24,"exp":2,"college":"Washington","pick":9,"year":2024}},
   "11625": {"use":[3,12,null,null,null,null,3,9,7,8,3,4,null],"exp":[5.5,19.1,null,null,null,null,3.8,20.1,16.7,13.2,6.4,6.1,null],"tot":{"tgt":49,"rec":24,"recYd":419,"recTd":2},"bio":{"age":24,"exp":2,"college":"Texas; Georgia","pick":52,"year":2024}},
   "11628": {"use":[3,1,5,4,null,4,4,null,3,null,null,4,6],"exp":[4.9,1.2,8.1,10.3,null,7.4,8.7,null,5.2,null,null,7.1,10.4],"tot":{"tgt":34,"rec":19,"recYd":256,"recTd":3},"bio":{"age":24,"exp":2,"college":"Ohio State","pick":4,"year":2024}},
