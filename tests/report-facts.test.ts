@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import players from './fixtures/players.json';
-import { assembleFacts, optimalLineup, type FactsInput, type Transaction } from '../src/lib/report-facts';
+import { assembleFacts, optimalLineup, pairSwaps, type FactsInput, type Transaction } from '../src/lib/report-facts';
 import type { League, Matchup, Roster, User } from '../src/lib/sleeper';
 import type { Players } from '../src/lib/stats';
 
@@ -88,6 +88,27 @@ describe('assembleFacts (week 4 fixtures)', () => {
     // Week 2: Malik Willis scored 12.48 on roster 3's bench, but the starting QB scored more.
     const wk2 = assembleFacts(input(2, []));
     expect(wk2.benchBlunders.flatMap(b => b.shouldHaveStarted).some(p => p.name === 'Malik Willis')).toBe(false);
+  });
+
+  test('swaps pair same positions first, and the rest are flex changes', () => {
+    // Week 13 2026, samtheearth: Henry, Downs and Hutchinson in; LaPorta, Bernard and Woody Marks out.
+    // Cook and Pollard still start at RB, so Marks only loses the flex spot.
+    const p = (name: string, pos: string, points: number) => ({ name, pos, points });
+    const swaps = pairSwaps(
+      [p('Josh Downs', 'WR', 16.6), p('Xavier Hutchinson', 'WR', 12.3), p('Hunter Henry', 'TE', 11.3)],
+      [p('Woody Marks', 'RB', 7.9), p('Sam LaPorta', 'TE', 5.3), p('Germie Bernard', 'WR', 1.3)],
+    );
+    expect(swaps.map(s => [s.start.name, s.sit.name, s.flex])).toEqual([
+      ['Josh Downs', 'Germie Bernard', false],
+      ['Hunter Henry', 'Sam LaPorta', false],
+      ['Xavier Hutchinson', 'Woody Marks', true],
+    ]);
+    for (const w of [1, 2, 3, 4]) {
+      for (const b of assembleFacts(input(w, [])).benchBlunders) {
+        expect(b.swaps).toHaveLength(b.shouldHaveStarted.length);
+        for (const s of b.swaps) if (!s.flex) expect(s.start.pos).toBe(s.sit.pos);
+      }
+    }
   });
 
   test('standings change compares with the week before', () => {
