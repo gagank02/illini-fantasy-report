@@ -58,7 +58,10 @@ test('a late GitHub scheduled run skips itself when the backup already started o
   for (const job of JOBS) {
     const wf = readFileSync(`.github/workflows/${job.workflow}`, 'utf8');
     const hour = String(job.sinceHourUtc).padStart(2, '0');
-    expect(wf, job.workflow).toContain(`--workflow ${job.workflow} --created ">=$(date -u +%F)T${hour}:00:00Z"`);
+    // The weekly run can be ~10h late and land after midnight UTC, where "since 15:00 today" sees nothing,
+    // so its guard looks back a fixed 20 hours instead.
+    const since = job.workflow === 'weekly-report.yml' ? `$(date -u -d '20 hours ago' +%FT%TZ)` : `$(date -u +%F)T${hour}:00:00Z`;
+    expect(wf, job.workflow).toContain(`--workflow ${job.workflow} --created ">=${since}"`);
     expect(wf, job.workflow).toMatch(/needs: guard\n\s+if: needs\.guard\.outputs\.skip != 'true'/);
   }
 });
