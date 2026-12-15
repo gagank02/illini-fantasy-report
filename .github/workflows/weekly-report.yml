@@ -20,7 +20,9 @@ concurrency: weekly-report
 
 jobs:
   # The Cloudflare backup (workers/refresh-cron) starts this workflow when GitHub drops the scheduled run. If GitHub's
-  # run then shows up late anyway, it stops here, before any API call, so the day still has exactly one real run.
+  # run then shows up late anyway, it stops here, before any API call, so the week still has exactly one real run.
+  # It looks back 20 hours, not to "15:00 today": a late run can start after midnight UTC (week 13's came at 01:20
+  # Wednesday), and "today" then missed Tuesday's backup run and wrote the report a second time.
   guard:
     runs-on: ubuntu-latest
     permissions:
@@ -33,9 +35,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" != schedule ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          others=$(gh run list -R "$GITHUB_REPOSITORY" --workflow weekly-report.yml --created ">=$(date -u +%F)T15:00:00Z" \
+          others=$(gh run list -R "$GITHUB_REPOSITORY" --workflow weekly-report.yml --created ">=$(date -u -d '20 hours ago' +%FT%TZ)" \
             --json databaseId --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
-          echo "Other runs since 15:00 UTC today: $others"
+          echo "Other runs in the last 20 hours: $others"
           echo "skip=$([ "$others" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   report:
