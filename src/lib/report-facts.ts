@@ -41,6 +41,26 @@ export function optimalLineup(slots: string[], points: Record<string, number>, p
   return { total: round2(lineup.reduce((s, x) => s + x.points, 0)), lineup };
 }
 
+type Scored = { name: string; pos: string; points: number };
+
+/**
+ * Pair each bench player the optimal lineup starts with the starter it benches. Same position first
+ * (a TE replaces a TE). Whatever is left can only be a flex change: the benched starter's position is
+ * still filled by someone else in the optimal lineup, so those pairs are marked flex.
+ */
+export function pairSwaps(start: Scored[], sit: Scored[]) {
+  const left = [...sit];
+  const swaps: { start: Scored; sit: Scored; flex: boolean }[] = [];
+  const rest: Scored[] = [];
+  for (const p of start) {
+    const i = left.findIndex(s => s.pos === p.pos);
+    if (i < 0) { rest.push(p); continue; }
+    swaps.push({ start: p, sit: left.splice(i, 1)[0]!, flex: false });
+  }
+  rest.forEach((p, i) => { if (left[i]) swaps.push({ start: p, sit: left[i]!, flex: true }); });
+  return swaps;
+}
+
 export interface FactsInput {
   league: League;
   users: User[];
@@ -94,6 +114,7 @@ export function assembleFacts(input: FactsInput) {
       const byPoints = (ids: string[]) => ids.map(id => player(id, m.players_points?.[id] ?? 0)).sort((a, b) => b.points - a.points);
       const shouldHaveStarted = byPoints((m.players ?? []).filter(id => !m.starters.includes(id) && inBest.has(id)));
       const shouldHaveSat = byPoints(m.starters.filter(id => id !== '0' && !inBest.has(id)));
+      const swaps = pairSwaps(shouldHaveStarted, shouldHaveSat);
       const lost = !!opp && m.points < opp.points;
       return {
         ...who(m.roster_id),
@@ -105,6 +126,7 @@ export function assembleFacts(input: FactsInput) {
         couldHaveWon: lost && best.total > (opp?.points ?? 0),
         shouldHaveStarted,
         shouldHaveSat,
+        swaps,
       };
     })
     .sort((a, b) => b.leftOnBench - a.leftOnBench);
