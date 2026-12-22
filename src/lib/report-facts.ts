@@ -80,9 +80,13 @@ export interface ResolvedGame {
 
 /**
  * Fills in every bracket slot and result Sleeper hasn't written yet. A slot like t2_from { w: 1 } takes game 1's
- * winner. A result comes from Sleeper's w/l, or else from that round's scores (higher wins; a tie stays open,
- * because Sleeper breaks it by seed). Sleeper updates the bracket a while after the week ends, and the
- * report runs Tuesday morning, so the scores are what make the bracket reliable then.
+ * w. A result comes from Sleeper's w/l, or else from that round's scores (a tie stays open, because Sleeper
+ * breaks it by seed). Sleeper updates the bracket a while after the week ends, and the report runs Tuesday
+ * morning, so the scores are what make the bracket reliable then.
+ *
+ * The consolation bracket is a toilet bowl: the team that loses the game moves on, toward last place. Sleeper's
+ * losers bracket marks that team as w (in the 2025 bracket, w scored less in all seven games),
+ * so there w is the lower score and l the higher one.
  */
 export function resolveBracket(games: BracketGame[], bracket: ResolvedGame['bracket'], points: (round: number, rosterId: number) => number | undefined): ResolvedGame[] {
   const done = new Map<number, ResolvedGame>();
@@ -98,16 +102,24 @@ export function resolveBracket(games: BracketGame[], bracket: ResolvedGame['brac
     let { w, l } = g;
     if (w == null && t1 != null && t2 != null) {
       const [a, b] = [points(g.r, t1), points(g.r, t2)];
-      if (a != null && b != null && a !== b) [w, l] = a > b ? [t1, t2] : [t2, t1];
+      // t1 takes w when it scored more, or in the toilet bowl when it scored less.
+      if (a != null && b != null && a !== b) [w, l] = (a > b) !== (bracket === 'consolation') ? [t1, t2] : [t2, t1];
     }
     done.set(g.m, { bracket, r: g.r, m: g.m, p: g.p ?? null, t1, t2, w: w ?? null, l: l ?? null });
   }
   return [...done.values()];
 }
 
-/** What a bracket game decides, in words: "Semifinals", "Championship", "3rd place game", "Consolation bracket". */
-export function stakesOf(g: ResolvedGame, rounds: number): string {
-  if (g.bracket === 'consolation') return 'Consolation bracket';
+/**
+ * What a bracket game decides, in words: "Semifinals", "Championship", "3rd place game", "Toilet bowl, loser moves on".
+ * A toilet bowl place game p decides places teams - p and teams - p + 1; p 1 is the toilet bowl final, for last place.
+ */
+export function stakesOf(g: ResolvedGame, rounds: number, teams = 12): string {
+  if (g.bracket === 'consolation') {
+    if (g.p == null) return 'Toilet bowl, loser moves on';
+    if (g.p === 1) return 'Toilet bowl final, loser finishes last';
+    return `${ordinal(teams - g.p)} place game`;
+  }
   if (g.p != null && g.p > 1) return `${ordinal(g.p)} place game`;
   return playoffRoundName(g.r, rounds);
 }
@@ -162,7 +174,7 @@ export function assembleFacts(input: FactsInput) {
     : weeks[week - 1] ?? [];
   const stakes = (m: Matchup) => {
     const g = po ? gameIn(round, m.roster_id) : undefined;
-    return g ? { stakes: stakesOf(g, rounds) } : {};
+    return g ? { stakes: stakesOf(g, rounds, league.total_rosters) } : {};
   };
 
   const side = (m: Matchup) => {
@@ -247,7 +259,7 @@ export function assembleFacts(input: FactsInput) {
   // Next round's games come from the bracket. The last round has none: the season is over.
   const nextWeek = po
     ? bracket.filter(g => g.r === round + 1 && g.t1 != null && g.t2 != null).sort((a, b) => bracketId(a) - bracketId(b))
-      .map(g => ({ stakes: stakesOf(g, rounds), home: nextSide({ roster_id: g.t1! }), away: nextSide({ roster_id: g.t2! }) }))
+      .map(g => ({ stakes: stakesOf(g, rounds, league.total_rosters), home: nextSide({ roster_id: g.t1! }), away: nextSide({ roster_id: g.t2! }) }))
     : pairs(input.nextWeek).filter(p => p.length === 2).map(([a, b]) => ({ home: nextSide(a!), away: nextSide(b!) }));
 
   // Who is still playing for the title. Seeds beyond playoff_teams never entered the winners bracket.
@@ -265,10 +277,12 @@ export function assembleFacts(input: FactsInput) {
     eliminatedThisWeek: bracket.filter(g => titlePath(g) && g.r === round && g.l != null).map(g => team(g.l!)),
     stillAlive: [...inBracket].filter(id => !out.has(id)).map(team).sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99)),
     champion: final?.w != null ? team(final.w) : null,
+    // Toilet bowl final: Sleeper's w is the team that lost it and finishes last.
+    lastPlace: (b => (b?.w != null ? team(b.w) : null))(bracket.find(g => g.bracket === 'consolation' && g.p === 1 && g.r === round)),
     runnerUp: final?.l != null ? team(final.l) : null,
     places: bracket.filter(g => g.bracket === 'playoff' && g.p != null && g.p > 1 && g.r === round && g.w != null)
       .map(g => ({ place: g.p!, winner: team(g.w!), loser: team(g.l!) })),
-    undecided: bracket.filter(g => g.r === round && g.t1 != null && g.t2 != null && g.w == null).map(g => ({ stakes: stakesOf(g, rounds), teams: [team(g.t1!), team(g.t2!)] })),
+    undecided: bracket.filter(g => g.r === round && g.t1 != null && g.t2 != null && g.w == null).map(g => ({ stakes: stakesOf(g, rounds, league.total_rosters), teams: [team(g.t1!), team(g.t2!)] })),
   };
   // Who in our league rosters each player RIGHT NOW (null = free agent here). Trending is the last 24 hours,
   // so ownership must be current too: last week's games miss this week's waiver pickups.

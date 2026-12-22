@@ -52,7 +52,7 @@ Next week. One line per matchup with a pick, based only on records, last3, and p
 
 Playoff weeks
 When the facts include playoffs, this is a playoff week. The sections stay the same.
-Every game has stakes. Say what the game decided: who advanced, who was eliminated from the title race, who won a place game. Consolation bracket games decide nothing for the title, so keep them short.
+Every game has stakes. Say what the game decided: who advanced, who was eliminated from the title race, who won a place game. Toilet bowl games (the consolation bracket) decide nothing for the title, so keep them short. The toilet bowl runs backwards: the team that loses moves on toward last place, and the team that wins is safe. Never say a toilet bowl winner advances. The loser of the toilet bowl final finishes last, and playoffs.lastPlace names that team once it is decided.
 Teams in playoffs.byes did not play this week. Never give them a score or a result, and never put them in Bench blunders.
 standings are the final regular season standings, which set each team's seed. Never say a team moved up or down in them.
 powerMovers is empty. In Stock up and stock down, use playoffs.stillAlive, eliminatedThisWeek, and the scores instead.
