@@ -1,13 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import Facts from '../components/Facts.astro';
+import Bracket from '../components/Bracket.astro';
 import Ext from '../components/Ext.astro';
 import Form from '../components/Form.astro';
 import Move from '../components/Move.astro';
 import Sparkline from '../components/Sparkline.astro';
 import players from '../data/players.json';
 import { loadMomentum } from '../lib/fantasycalc';
+import { playoffRounds } from '../lib/history';
 import { loadNflverse } from '../lib/nflverse';
+import { loadPlayoffs } from '../lib/playoffs';
 import Base from '../layouts/Base.astro';
 import { loadSeason } from '../lib/sleeper';
 import { facts, games, powerRankings, scheduleLuck, standings, whatIfMatrix, type Players } from '../lib/stats';
@@ -30,20 +33,46 @@ const nfl = loadNflverse(Number(league.season));
 const trendList = trendRows(rosters, P, weeks, last?.weeks ?? [], momentum?.momentum ?? {}, nfl ?? undefined);
 const hot = heatingUp(trendList);
 const mover = marketMover(trendList);
+// Playoffs: once the regular season is final, the heading follows the bracket instead of the week.
+const po = await loadPlayoffs(league);
+const bracket = po ? playoffRounds(po.bracket, id => team(id).team, po.weeks, id => team(id).rank) : null;
+const final = po?.champion ? po.weeks.at(-1)! : null;
+const finalPts = (id: number) => final?.find(m => m.roster_id === id)?.points.toFixed(2);
 const rec = (id: number) => { const r = team(id); return `${r.w}-${r.l}${r.t ? `-${r.t}` : ''}`; };
 ---
 
 <Base>
-  <h1>Week {weeks.length} in the Illini Fantasy league</h1>
-  <p class="muted">{league.season} season. Tap any card for the full page.</p>
+  {po?.champion ? (
+    <>
+      <h1>{team(po.champion.w).team} won the {league.season} title</h1>
+      <p class="muted">{team(po.champion.w).manager} beat {team(po.champion.l).team} {finalPts(po.champion.w)} to {finalPts(po.champion.l)} in the final. Tap any card for the full page.</p>
+    </>
+  ) : po?.next ? (
+    <>
+      <h1>{po.next.name === 'Championship' ? 'Championship week' : po.next.name} in the Illini Fantasy league</h1>
+      <p class="muted">{league.season} playoffs, week {po.next.week}. {po.done ? `The ${po.done.name.toLowerCase()} are final.` : 'The regular season is over.'} Tap any card for the full page.</p>
+    </>
+  ) : (
+    <>
+      <h1>Week {weeks.length} in the Illini Fantasy league</h1>
+      <p class="muted">{league.season} season. Tap any card for the full page.</p>
+    </>
+  )}
 
   {weeks.length === 0 ? (
     <p>No games are final yet. Check back after week 1.</p>
   ) : (
     <>
+      {bracket && (
+        <section class="home-bracket" aria-labelledby="po-h">
+          <h2 id="po-h">Playoff bracket</h2>
+          <Bracket bracket={bracket} />
+        </section>
+      )}
+
       {latest && (
         <a class="lead-story" href={`/reports/${latest.id}`}>
-          <span class="fact-title">This week's report, {latest.data.season} week {latest.data.week}</span>
+          <span class="fact-title">This week's report, {latest.data.season} {latest.data.round ?? `week ${latest.data.week}`}</span>
           <h2>{latest.data.headline}</h2>
           <p>{latest.data.lede}</p>
           <span class="pv-more">Read the full report →</span>
