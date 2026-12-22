@@ -13,9 +13,9 @@ date: 2026-12-22
 
 **Golden Showers 134.20, HarriZyn & JaxZyn Darts 106.78.** The upset of the round. DumberBell took down the 3 seed behind 27.3 from Jordan Love. Christian McCaffrey gave rafaelcbb 28.2, but Drake London started and scored zero. Golden Showers advances to the semifinals. rafaelcbb heads to the 5th place game, wondering what could have been.
 
-**Jimmy Cooks 🦬🍳 143.64, And Your Raven Can Sing 136.48.** Consolation bracket, so nothing on the line for the title. samtheearth won by 7.16 with 28.04 from Dak Prescott. Tetairoa McMillan dropped 34.1 for Fujetus in a loss, while Dalton Kincaid managed 1.6.
+**Jimmy Cooks 🦬🍳 143.64, And Your Raven Can Sing 136.48.** Toilet bowl, where the loser moves on. samtheearth won by 7.16 with 28.04 from Dak Prescott and is safe. Tetairoa McMillan dropped 34.1 for Fujetus in a loss, while Dalton Kincaid managed 1.6, so And Your Raven Can Sing moves on in the toilet bowl.
 
-**Anth’obi BourLane 125.14, UC Barkley 107.08.** Another consolation game. Blake Corum put up 23.4 for m4n4s. Audric Estime gave ritvik 21.3, but the Philadelphia Eagles defense scored just 3.
+**Anth’obi BourLane 125.14, UC Barkley 107.08.** Another toilet bowl game. Blake Corum put up 23.4 for m4n4s, who is safe. Audric Estime gave ritvik 21.3, but the Philadelphia Eagles defense scored just 3, and UC Barkley moves on in the toilet bowl.
 
 from puka, 2000 years ago and Gibbs me a Woody had byes as the top two seeds. They sat back and watched.
 
@@ -115,8 +115,8 @@ Semifinal, Gibbs me a Woody vs Golden Showers. KingJeevs is the 2 seed at 9 and 
 
 5th place game, Deshaun’s Happy Ending vs HarriZyn & JaxZyn Darts. Both went 8 and 6. rafaelcbb scored 106.78 last week to 87.18 and ranks 5th in power to 11th. Pick HarriZyn & JaxZyn Darts.
 
-Consolation, Williams’ Wiener Circle vs Jimmy Cooks 🦬🍳. D00zer scored 153.44 last week and has 367.34 over three. Pick Williams’ Wiener Circle.
+Toilet bowl, Williams’ Wiener Circle vs And Your Raven Can Sing. The loser goes to the toilet bowl final. Fujetus has 422.88 over three to 367.34 for D00zer, who scored 153.44 last week. Pick And Your Raven Can Sing to win and stay out of the final.
 
-Consolation, hurts to watch vs Anth’obi BourLane. coledawg has won 3 straight with 453.5 over three, but m4n4s ranks 2nd in power. Pick Anth’obi BourLane.
+Toilet bowl, hurts to watch vs UC Barkley. The loser goes to the toilet bowl final. coledawg has won 3 straight with 453.5 over three, and ritvik has 336.76 and ranks 12th in power. Pick hurts to watch, which would send UC Barkley to the final.
 
-Consolation, And Your Raven Can Sing vs UC Barkley. Fujetus has 422.88 over three to 336.76 for ritvik, who ranks 12th. Pick And Your Raven Can Sing.
+7th place game, Jimmy Cooks 🦬🍳 vs Anth’obi BourLane. Both won their way out of the toilet bowl. m4n4s ranks 2nd in power. Pick Anth’obi BourLane.

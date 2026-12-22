@@ -214,25 +214,23 @@ describe('assembleFacts in the playoffs (2025 season: 6 team bracket, weeks 15 t
   const regular = Array.from({ length: 14 }, (_, i) => h<Matchup[]>(`matchups-${i + 1}`));
   const playoffWeeks = [15, 16, 17].map(w => h<Matchup[]>(`matchups-${w}`));
   const winners = h<BracketGame[]>('winners_bracket');
-  // Hand made: the six teams that missed the playoffs. Rosters 2 and 11 sit out the first round.
-  const losers: BracketGame[] = [
-    { r: 1, m: 1, t1: 5, t2: 12, w: null, l: null },
-    { r: 1, m: 2, t1: 8, t2: 9, w: null, l: null },
-  ];
+  // Sleeper's toilet bowl for the six teams that missed the playoffs. Rosters 2 and 11 sit out the first round.
+  // There w is the team that lost the game and moves on toward last place.
+  const losers = h<BracketGame[]>('losers_bracket');
   const team = (rosterId: number) => {
     const u = hUsers.find(x => x.user_id === hRosters.find(r => r.roster_id === rosterId)!.owner_id)!;
     return u.metadata.team_name || u.display_name;
   };
-  const at = (week: number, w = winners) => assembleFacts({
+  const at = (week: number, w = winners, l = losers) => assembleFacts({
     league: hLeague, users: hUsers, rosters: hRosters, players: P, week, weeks: regular,
-    playoffs: { winners: w, losers, playoffWeeks: playoffWeeks.slice(0, week - 14) },
+    playoffs: { winners: w, losers: l, playoffWeeks: playoffWeeks.slice(0, week - 14) },
     transactions: [], nextWeek: [], trending: { add: [], drop: [] },
   });
   const w15 = at(15);
 
-  test('first round: quarterfinals and consolation games, labeled, with the top two seeds on bye', () => {
+  test('first round: quarterfinals and toilet bowl games, labeled, with the top two seeds on bye', () => {
     expect(w15.playoffs!.round).toBe('Quarterfinals');
-    expect(w15.games.map(g => g.stakes).sort()).toEqual(['Consolation bracket', 'Consolation bracket', 'Quarterfinals', 'Quarterfinals']);
+    expect(w15.games.map(g => g.stakes).sort()).toEqual(['Quarterfinals', 'Quarterfinals', 'Toilet bowl, loser moves on', 'Toilet bowl, loser moves on']);
     expect(w15.playoffs!.byes.map(t => t.team).sort()).toEqual([team(3), team(4)].sort());
     expect(w15.playoffs!.byes.map(t => t.seed)).toEqual([1, 2]);
     expect(w15.playoffs!.eliminatedThisWeek.map(t => t.team).sort()).toEqual([team(1), team(7)].sort());
@@ -248,6 +246,10 @@ describe('assembleFacts in the playoffs (2025 season: 6 team bracket, weeks 15 t
       ['Semifinals', [team(4), team(6)].sort()],
       ['Semifinals', [team(3), team(10)].sort()],
       ['5th place game', [team(1), team(7)].sort()],
+      // Toilet bowl: the first round's losers (12 and 9) move on, and its winners (5 and 8) play for 7th.
+      ['Toilet bowl, loser moves on', [team(11), team(12)].sort()],
+      ['Toilet bowl, loser moves on', [team(2), team(9)].sort()],
+      ['7th place game', [team(5), team(8)].sort()],
     ]);
   });
 
@@ -258,8 +260,8 @@ describe('assembleFacts in the playoffs (2025 season: 6 team bracket, weeks 15 t
   });
 
   test('before Sleeper writes results into the bracket, the scores decide them and fill the next round', () => {
-    const blank = winners.map(g => ({ ...g, w: null, l: null, ...(g.t1_from ? { t1: null } : {}), ...(g.t2_from ? { t2: null } : {}) }));
-    const f = at(15, blank);
+    const wipe = (b: BracketGame[]) => b.map(g => ({ ...g, w: null, l: null, ...(g.t1_from ? { t1: null } : {}), ...(g.t2_from ? { t2: null } : {}) }));
+    const f = at(15, wipe(winners), wipe(losers));
     expect(f.playoffs).toEqual(w15.playoffs);
     expect(f.nextWeek).toEqual(w15.nextWeek);
   });
@@ -270,7 +272,8 @@ describe('assembleFacts in the playoffs (2025 season: 6 team bracket, weeks 15 t
     expect(f.playoffs!.champion!.team).toBe(team(6));
     expect(f.playoffs!.runnerUp!.team).toBe(team(10));
     expect(f.playoffs!.places).toEqual([{ place: 3, winner: expect.objectContaining({ team: team(3) }), loser: expect.objectContaining({ team: team(4) }) }]);
-    expect(f.games.map(g => g.stakes).sort()).toEqual(['3rd place game', 'Championship']);
+    expect(f.games.map(g => g.stakes).sort()).toEqual(['3rd place game', '9th place game', 'Championship', 'Toilet bowl final, loser finishes last']);
+    expect(f.playoffs!.lastPlace!.team).toBe(team(2));
     expect(f.nextWeek).toEqual([]);
   });
 
@@ -281,6 +284,17 @@ describe('assembleFacts in the playoffs (2025 season: 6 team bracket, weeks 15 t
 });
 
 describe('resolveBracket', () => {
+  test('in the toilet bowl the lower score moves on, as Sleeper marks it', () => {
+    const games: BracketGame[] = [
+      { r: 1, m: 1, t1: 1, t2: 2, w: null, l: null },
+      { r: 2, m: 2, t1: 3, t2: null, t2_from: { w: 1 }, w: null, l: null },
+      { r: 2, m: 3, t1: 4, t2: null, t2_from: { l: 1 }, w: null, l: null, p: 5 },
+    ];
+    const pts = (r: number, id: number) => (r === 1 ? (id === 1 ? 120 : 90) : undefined);
+    expect(resolveBracket(games, 'consolation', pts).map(g => [g.w, g.l, g.t2])).toEqual([[2, 1, 2], [null, null, 2], [null, null, 1]]);
+    expect(resolveBracket(games, 'playoff', pts).map(g => [g.w, g.l, g.t2])).toEqual([[1, 2, 2], [null, null, 1], [null, null, 2]]);
+  });
+
   test('a tie stays undecided, and so does the game it feeds', () => {
     const games: BracketGame[] = [
       { r: 1, m: 1, t1: 1, t2: 2, w: null, l: null },
