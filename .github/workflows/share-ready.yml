@@ -1,0 +1,29 @@
+name: Share ready
+
+# After a report merges, wait until its page and link preview card are live, then comment on the PR.
+# Chat apps cache a link's preview the first time it's shared, so sharing before the deploy finishes
+# leaves the link without a preview for good.
+on:
+  push:
+    branches: [main]
+    paths: ['src/content/reports/**']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Wait for the live report, then comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/share-ready.ts $(git diff --name-only --diff-filter=A ${{ github.event.before }} ${{ github.sha }} -- src/content/reports)
