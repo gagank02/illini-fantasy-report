@@ -2,14 +2,14 @@
 // Builds the facts bundle (Sleeper data only), asks Claude (through Claude Code on your subscription) to write
 // the report, lints it, retries once with the problems, and writes src/content/reports/{season}/week-{N}.md.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lintReport } from '../src/lib/lint-report.ts';
 import { scriptPlayers } from '../src/lib/players.ts';
 import { buildFacts } from '../src/lib/report-facts.ts';
 import { buildPrompt, fixPrompt, missingSections, parseDraft, REPORT_RULES, toMarkdown } from '../src/lib/report-writer.ts';
-import { leagueUsers, loadSeason } from '../src/lib/sleeper.ts';
+import { currentLeagueId, latestFinalWeek, leagueById, leagueUsers } from '../src/lib/sleeper.ts';
 
 const MODEL = 'claude-opus-5-5';
 
@@ -18,10 +18,19 @@ const fail = (msg: string): never => {
   process.exit(1);
 };
 
-// 1. Which week, and is Claude Code available?
+// 1. Which week, and is Claude Code available? The latest final week, playoffs included, unless --week names one.
 const weekArg = process.argv.indexOf('--week');
-const week = weekArg > 0 ? Number(process.argv[weekArg + 1]) : (await loadSeason()).weeks.length;
+const league = await leagueById(currentLeagueId());
+const week = weekArg > 0 ? Number(process.argv[weekArg + 1]) : latestFinalWeek(league);
 if (!Number.isInteger(week) || week < 1) fail('Pass a week number, like: npm run report -- --week 4');
+// The scheduled run never rewrites a week that already has a report: after the final, or if Sleeper's week
+// hasn't moved on, it would open a duplicate PR. --week still rewrites one on purpose.
+const out = `src/content/reports/${league.season}/week-${week}.md`;
+if (weekArg < 0 && existsSync(out)) {
+  console.log(`Week ${week} already has a report (${out}). Nothing to write. Pass --week ${week} to rewrite it.`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n');
+  process.exit(0);
+}
 if (spawnSync('claude', ['--version'], { encoding: 'utf8' }).status !== 0) {
   fail('The `claude` command (Claude Code) was not found. Install it and log in with your Claude subscription, or set CLAUDE_CODE_OAUTH_TOKEN in CI.');
 }
@@ -55,7 +64,7 @@ function check(text: string): { markdown?: string; problems: string[] } {
   } catch (err) {
     return { problems: [(err as Error).message] };
   }
-  const markdown = toMarkdown({ ...draft, season: facts.season, week, date });
+  const markdown = toMarkdown({ ...draft, season: facts.season, week, date, round: facts.playoffs?.round });
   const problems = [
     ...missingSections(draft.body).map(s => `Missing the "## ${s}" section.`),
     ...lintReport(markdown, names).map(v => `Line ${v.line} breaks the ${v.rule} rule near "${v.snippet}".`),
@@ -72,7 +81,6 @@ if (result.problems.length) {
 }
 
 // 5. Write the file, even if problems remain, so you can read it. Exit 1 so CI opens no PR.
-const out = `src/content/reports/${facts.season}/week-${week}.md`;
 mkdirSync(`src/content/reports/${facts.season}`, { recursive: true });
 writeFileSync(out, result.markdown ?? text);
 if (result.problems.length) {

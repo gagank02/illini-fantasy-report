@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ReportLayout from '../../layouts/ReportLayout.astro';
-import { loadSeason } from '../../lib/sleeper';
+import { loadSeason, weekMatchups } from '../../lib/sleeper';
 
 export async function getStaticPaths() {
   const reports = await getCollection('reports');
@@ -11,8 +11,11 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { league, users, rosters, weeks } = await loadSeason();
-// Box score only for the current season's final weeks.
-const matchups = String(entry.data.season) === league.season ? weeks[entry.data.week - 1] : undefined;
+// Box score only for the current season's final weeks. Playoff weeks aren't in loadSeason's weeks, so fetch those.
+const current = String(entry.data.season) === league.season;
+const matchups = !current ? undefined
+  : entry.data.week <= weeks.length ? weeks[entry.data.week - 1]
+  : entry.data.week <= (league.settings.last_scored_leg ?? 0) ? await weekMatchups(entry.data.week) : undefined;
 ---
 
 <ReportLayout {...entry.data} matchups={matchups} users={users} rosters={rosters}>
