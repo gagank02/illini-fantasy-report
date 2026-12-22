@@ -10,6 +10,8 @@ const reports = defineCollection({
     lede: z.string(),
     season: z.number(),
     week: z.number(),
+    /** Playoff round, like "Semifinals". Playoff weeks only. */
+    round: z.string().optional(),
     date: z.coerce.date(),
   }),
 });

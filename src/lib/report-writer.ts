@@ -50,6 +50,16 @@ Fantasy news. Use only injuries and trending from the facts. Trending lists the 
 You have no news sources. Never mention NFL games, trades, signings, suspensions, coaching news, or any event that is not in the facts, even if you remember it.
 Next week. One line per matchup with a pick, based only on records, last3, and powerRank. Call it a pick, not a projection.
 
+Playoff weeks
+When the facts include playoffs, this is a playoff week. The sections stay the same.
+Every game has stakes. Say what the game decided: who advanced, who was eliminated from the title race, who won a place game. Consolation bracket games decide nothing for the title, so keep them short.
+Teams in playoffs.byes did not play this week. Never give them a score or a result, and never put them in Bench blunders.
+standings are the final regular season standings, which set each team's seed. Never say a team moved up or down in them.
+powerMovers is empty. In Stock up and stock down, use playoffs.stillAlive, eliminatedThisWeek, and the scores instead.
+A game in playoffs.undecided has no result yet. Give the scores and say the bracket hasn't settled it.
+If playoffs.champion is set, the season is over. Lead with the champion and the championship game. Next week then says the season is over and there are no more games.
+Next week. In a playoff week, nextWeek lists the next round's games with their stakes and seeds. Pick each one from seed, lastWeekPoints, and last3.
+
 Aim for 900 to 1300 words in the body.
 `.trim();
 
@@ -96,6 +106,8 @@ export function missingSections(body: string): string[] {
   return SECTIONS.filter(s => !headings.has(s));
 }
 
-export function toMarkdown(r: { headline: string; lede: string; season: number; week: number; date: string; body: string }): string {
-  return `---\nheadline: ${JSON.stringify(r.headline)}\nlede: ${JSON.stringify(r.lede)}\nseason: ${r.season}\nweek: ${r.week}\ndate: ${r.date}\n---\n\n${r.body}\n`;
+/** `round` is the playoff round, like "Semifinals", for playoff weeks only. */
+export function toMarkdown(r: { headline: string; lede: string; season: number; week: number; date: string; body: string; round?: string }): string {
+  const round = r.round ? `round: ${JSON.stringify(r.round)}\n` : '';
+  return `---\nheadline: ${JSON.stringify(r.headline)}\nlede: ${JSON.stringify(r.lede)}\nseason: ${r.season}\nweek: ${r.week}\n${round}date: ${r.date}\n---\n\n${r.body}\n`;
 }

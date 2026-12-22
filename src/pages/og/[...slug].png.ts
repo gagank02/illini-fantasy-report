@@ -9,7 +9,7 @@ export const getStaticPaths = (async () => {
     ...reports.map(({ id, data }) => ({
       params: { slug: id },
       props: {
-        kicker: `Week ${data.week} · ${data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`,
+        kicker: `Week ${data.week}${data.round ? ` · ${data.round}` : ''} · ${data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`,
         headline: data.headline,
       },
     })),

@@ -157,13 +157,37 @@ export function regularSeasonWeeks(league: League): number {
   return Math.min(league.settings.last_scored_leg ?? 0, league.settings.playoff_week_start - 1);
 }
 
+/** The newest final week, playoffs included. Sleeper stops scoring after the championship week. */
+export function latestFinalWeek(league: League): number {
+  return league.settings.last_scored_leg ?? 0;
+}
+
 export function leagueById(leagueId: string): Promise<League> {
   return get<League>(`/league/${leagueId}`);
 }
 
+/** One bracket game. A slot not decided yet names the game it comes from: t1_from { w: 3 } is the winner of game 3. */
+export interface BracketGame {
+  r: number;
+  m: number;
+  t1: number | null;
+  t2: number | null;
+  w: number | null;
+  l: number | null;
+  /** Place decided: 1 is the final, 3 the third place game, and so on. Missing on the path to the final. */
+  p?: number;
+  t1_from?: { w?: number; l?: number };
+  t2_from?: { w?: number; l?: number };
+}
+
 /** Playoff bracket. The match with p === 1 is the final: w = champion roster, l = runner up. */
-export function winnersBracket(leagueId: string): Promise<{ r: number; m: number; t1: number | null; t2: number | null; w: number | null; l: number | null; p?: number }[]> {
+export function winnersBracket(leagueId: string): Promise<BracketGame[]> {
   return get(`/league/${leagueId}/winners_bracket`);
+}
+
+/** Consolation bracket for the teams that missed the playoffs. */
+export function losersBracket(leagueId: string): Promise<BracketGame[]> {
+  return get(`/league/${leagueId}/losers_bracket`);
 }
 
 /** Every pick in a draft, with the player's name, position, and NFL team at draft time. */

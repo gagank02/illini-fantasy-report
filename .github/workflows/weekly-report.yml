@@ -87,7 +87,10 @@ jobs:
           path: .cache/players-full.json
           key: sleeper-players-${{ steps.day.outputs.date }}
 
+      # Writes skip=true when the latest final week already has a report (say, after the championship), and every
+      # step after this one then does nothing, so the run passes without opening a duplicate PR.
       - name: Write the report
+        id: write
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           WEEK: ${{ inputs.week }}
@@ -97,10 +100,14 @@ jobs:
           npm run report -- ${WEEK:+--week "$WEEK"}
 
       # ci.yml does not run on PRs opened with GITHUB_TOKEN, so the same checks run here before the PR exists.
-      - run: npm test
-      - run: npm run check
-      - run: npm run build
+      - if: steps.write.outputs.skip != 'true'
+        run: npm test
+      - if: steps.write.outputs.skip != 'true'
+        run: npm run check
+      - if: steps.write.outputs.skip != 'true'
+        run: npm run build
       - name: Fail if secrets leaked into the build
+        if: steps.write.outputs.skip != 'true'
         run: |
           if grep -rIl -e 'sk-ant-' -e 'pages/webhooks/deploy_hooks' dist/; then
             echo "Secret pattern found in dist/ (files listed above)"
@@ -109,9 +116,11 @@ jobs:
       # Only this run's report: merged reports were linted at review time, and Sleeper team names change mid
       # season (a renamed team's old emoji name is no longer allowed), so relinting them fails for no reason.
       - name: Lint the new report against writing-style.md
+        if: steps.write.outputs.skip != 'true'
         run: git status --porcelain --untracked-files=all -z src/content/reports | cut -z -c4- | xargs -0 -r npm run lint:report --
 
       - name: Open or update the PR
+        if: steps.write.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

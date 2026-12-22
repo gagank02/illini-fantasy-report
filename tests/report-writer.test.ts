@@ -42,6 +42,11 @@ describe('toMarkdown', () => {
     const md = toMarkdown({ headline: 'He said "wow"', lede: 'A lede.', season: 2026, week: 4, date: '2026-10-06', body: '## Game by game\n\nX' });
     expect(md).toBe('---\nheadline: "He said \\"wow\\""\nlede: "A lede."\nseason: 2026\nweek: 4\ndate: 2026-10-06\n---\n\n## Game by game\n\nX\n');
   });
+
+  test('adds the playoff round for playoff weeks only', () => {
+    const md = toMarkdown({ headline: 'H', lede: 'L', season: 2026, week: 15, round: 'Quarterfinals', date: '2026-12-22', body: 'X' });
+    expect(md).toContain('week: 15\nround: "Quarterfinals"\ndate: 2026-12-22\n');
+  });
 });
 
 describe('REPORT_RULES guard rails (each came from a real bad draft)', () => {
@@ -53,6 +58,8 @@ describe('REPORT_RULES guard rails (each came from a real bad draft)', () => {
     ['no outside news: the model must not use its own memory of NFL events', /You have no news sources/],
     ['fantasy news comes only from injuries and Sleeper trending data', /Fantasy news\. Use only injuries and trending/],
     ['only suggest pickups that are free in our league', /rosteredBy is null/],
+    ['playoff byes get no score or result', /did not play this week/],
+    ['playoff standings are frozen seeds', /Never say a team moved up or down/],
     ['describe transactions in the order they happened', /oldest first/],
     ['body part only when the facts give one', /bodyPart when it is given/],
   ])('%s', (_, re) => {

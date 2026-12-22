@@ -10,13 +10,15 @@ interface Props {
   lede: string;
   season: number;
   week: number;
+  /** Playoff round, like "Semifinals". Playoff weeks only. */
+  round?: string;
   date: Date;
   /** That week's matchups for the box score, if available. */
   matchups?: Matchup[];
   users: User[];
   rosters: Roster[];
 }
-const { headline, lede, season, week, date, matchups = [], users, rosters } = Astro.props;
+const { headline, lede, season, week, round, date, matchups = [], users, rosters } = Astro.props;
 
 const name = (rosterId: number) => {
   const r = rosters.find(x => x.roster_id === rosterId);
@@ -42,7 +44,7 @@ const longDate = date.toLocaleDateString('en-US', { weekday: 'long', year: 'nume
       <div class="dateline">
         <span>Vol. {season}, No. {week}</span>
         <time datetime={date.toISOString().slice(0, 10)}>{longDate}</time>
-        <span>Week {week} edition</span>
+        <span>{round ? `Playoffs: ${round}` : `Week ${week} edition`}</span>
       </div>
     </header>
 
